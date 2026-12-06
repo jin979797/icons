@@ -762,21 +762,27 @@
     .sheet-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 10px;
+      align-content: start;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 12px 2px;
+      flex: 1;
     }
 
     .pick-chip {
-      padding: 10px 10px;
+      min-height: 42px;
+      padding: 0 12px;
       border-radius: 12px;
       border: 0.5px solid var(--hairline);
       background: var(--sub-fill);
       color: var(--text);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
