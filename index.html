@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>APP图标批量重命名快捷工具</title>
+  <style>
+    /* ================= 主题 1：iOS 原生毛玻璃（默认） ================= */
+    :root, [data-theme="ios"] {
+      --accent: #007AFF;
+      --accent-hover: #0062CC;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --accent-text: #007AFF;
+      --green: #34C759;
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --text: #1C1C1E;
+      --text-sub: rgba(60, 60, 67, 0.68);
+      --text-mute: rgba(60, 60, 67, 0.42);
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --sub-fill: rgba(118, 118, 128, 0.11);
+      --border: rgba(255, 255, 255, 0.75);
+      --hairline: rgba(60, 60, 67, 0.13);
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --radius-card: 20px;
+      --radius-btn: 999px;
+      --radius-thumb: 22%;
+      --bg-color: #F2F2F7;
+      --bg-image:
+        radial-gradient(at 12% 8%, rgba(196, 224, 255, 0.65) 0px, transparent 52%),
+        radial-gradient(at 88% 15%, rgba(235, 214, 255, 0.55) 0px, transparent 50%),
+        radial-gradient(at 78% 78%, rgba(204, 240, 232, 0.5) 0px, transparent 55%),
+        radial-gradient(at 18% 85%, rgba(255, 226, 234, 0.5) 0px, transparent 50%);
+      --manual-bg: rgba(236, 247, 240, 0.82);
+      --manual-border: rgba(52, 199, 89, 0.4);
+      --manual-text: #1D7A36;
+    }
+
+    /* ================= 主题 2：粉白甜美磨砂 ================= */
+    [data-theme="pink"] {
+      --accent: #F28BA5;
+      --accent-hover: #E57390;
+      --accent-soft: #FFF0F3;
+      --accent-text: #B84362;
+      --green: #E87A96;
+      --red: #E06377;
+      --red-soft: #FFF0F2;
+      --text: #4A3B3E;
+      --text-sub: #8E787D;
+      --text-mute: #B5A2A6;
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --sub-fill: #FFF4F6;
+      --border: #F5D5DC;
+      --hairline: #F5D5DC;
+      --card-shadow: 0 4px 16px rgba(242, 139, 165, 0.11);
+      --radius-card: 16px;
+      --radius-btn: 12px;
+      --radius-thumb: 14px;
+      --bg-color: #FFF4F5;
+      --bg-image: linear-gradient(135deg, #FFF4F5 0%, #FCE8EC 100%);
+      --manual-bg: rgba(255, 244, 247, 0.92);
+      --manual-border: #F2A6B9;
+      --manual-text: #B84362;
+    }
+
+    /* ================= 苹方-简 与 苹方-繁 字体切换 ================= */
+    :root, html[lang="zh-CN"] {
+      --font-stack: "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    html[lang="zh-TW"] {
+      --font-stack: "PingFang TC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans CNS", "Microsoft JhengHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-stack);
+    }
+
+    body {
+      color: var(--text);
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      background-image: var(--bg-image);
+      background-attachment: fixed;
+      padding-bottom: calc(112px + env(safe-area-inset-bottom));
+      transition: background 0.25s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部吸顶导航栏 */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-bottom: 0.5px solid var(--hairline);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 分组标题 */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .sec-head .left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    /* 毛玻璃面板 */
+    .glass-panel {
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 0.5px solid var(--border);
+      box-shadow: var(--card-shadow);
+      border-radius: var(--radius-card);
+      padding: 13px;
+    }
+
+    /* 按钮样式 */
+    .btn {
+      border: none;
+      background: var(--sub-fill);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      opacity: 0.78;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-tint {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .btn-xs {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    /* 输入框 */
+    .input-field {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 0.5px solid var(--hairline);
+      background: var(--sub-fill);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input-field:focus {
+      background: var(--glass-strong);
+      border-color: var(--accent);
+    }
+
+    /* 上传区 */
+    .upload-zone {
+      border: 1.5px dashed var(--accent);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.35);
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .upload-zone:active {
+      background: var(--accent-soft);
+    }
+
+    .upload-zone .main-txt {
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .upload-zone .sub-txt {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    /* ================= 词库区：固定一排两个大卡片 + 防误删管理开关 ================= */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .vocab-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .app-tags {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      max-height: 310px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px;
+      width: 100%;
+    }
+
+    .app-tag {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--glass-strong);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 10px 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      user-select: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 44px;
+    }
+
+    .app-tag.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.2);
+    }
+
+    [data-theme="pink"] .app-tag.checked {
+      box-shadow: 0 3px 10px rgba(242, 139, 165, 0.26);
+    }
+
+    .tag-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tag-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      opacity: 0.7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .app-tag.checked .tag-dot {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .tag-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .tag-ops {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .app-tags.manage-mode .tag-ops {
+      display: inline-flex;
+    }
+
+    .op-pill {
+      border: none;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(128, 128, 128, 0.16);
+      color: inherit;
+    }
+
+    .app-tag.checked .op-pill {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .op-pill.del {
+      background: rgba(255, 59, 48, 0.18);
+      color: var(--red);
+    }
+
+    .app-tag.checked .op-pill.del {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--red);
+    }
+
+    /* 控制设置行 */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 2px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 0.5px solid var(--hairline);
+    }
+
+    .num-input {
+      width: 62px;
+      text-align: center;
+      border: 0.5px solid var(--hairline);
+      background: var(--sub-fill);
+      border-radius: 10px;
+      padding: 6px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-text);
+      outline: none;
+    }
+
+    /* iOS Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: rgba(120, 120, 128, 0.22);
+      transition: 0.22s;
+      border-radius: 999px;
+    }
+
+    .ios-slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 2px;
+      bottom: 2px;
+      background: #fff;
+      transition: 0.22s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background: var(--green);
+    }
+
+    .ios-switch input:checked + .ios-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* 独立分区 */
+    .zone-box {
+      width: 100%;
+      border-radius: var(--radius-card);
+      padding: 12px;
+      border: 0.5px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .zone-box.manual-zone {
+      background: var(--manual-bg);
+      border: 1px solid var(--manual-border);
+      margin-bottom: 14px;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .zone-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .zone-box.manual-zone .zone-tag {
+      background: var(--green);
+    }
+
+    /* ================= 图标卡片网格：固定一排两个 ================= */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .img-card {
+      min-width: 0;
+      width: 100%;
+      background: var(--glass-strong);
+      border: 0.5px solid var(--hairline);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .img-card.selected {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .img-card.manual-card.selected {
+      box-shadow: 0 0 0 2px var(--green);
+    }
+
+    .img-card.inactive {
+      opacity: 0.45;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .circle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .circle-check input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-mute);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .circle-check input:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .manual-card .circle-check input:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .circle-check input:checked::after {
+      content: "✓";
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .thumb-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-thumb);
+      overflow: hidden;
+      background: var(--sub-fill);
+      border: 0.5px solid var(--hairline);
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .old-name {
+      font-size: 10px;
+      color: var(--text-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      width: 100%;
+    }
+
+    .name-row {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: none;
+      background: var(--accent-soft);
+      border-radius: 9px;
+      padding: 6px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+      text-align: center;
+      outline: none;
+    }
+
+    .manual-card .name-input {
+      background: rgba(52, 199, 89, 0.14);
+      color: var(--manual-text);
+    }
+
+    .name-input:focus {
+      background: #fff;
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+
+    .pick-btn {
+      border: none;
+      background: var(--sub-fill);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .card-btns .btn {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 4px;
+      font-size: 11.5px;
+    }
+
+    /* 底部悬浮 Dock 栏 */
+    .dock-wrap {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: center;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    .dock-bar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 680px;
+      background: var(--glass-strong);
+      backdrop-filter: saturate(200%) blur(28px);
+      -webkit-backdrop-filter: saturate(200%) blur(28px);
+      border: 0.5px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      border-radius: 999px;
+      padding: 8px 10px 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 弹窗样式 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 16px;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-mask.sheet-mode {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .modal-card {
+      background: var(--glass-strong);
+      backdrop-filter: saturate(190%) blur(28px);
+      -webkit-backdrop-filter: saturate(190%) blur(28px);
+      border: 0.5px solid var(--border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 420px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+      text-align: center;
+    }
+
+    .modal-mask.sheet-mode .modal-card {
+      max-width: 620px;
+      border-radius: 24px 24px 0 0;
+      max-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      overflow-y: auto;
+      padding: 12px 2px;
+    }
+
+    .pick-chip {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 0.5px solid var(--hairline);
+      background: var(--sub-fill);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pick-chip:active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .dialog-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .dialog-btns .btn {
+      padding: 11px;
+      font-size: 14px;
+    }
+
+    /* 顶部提示胶囊 */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: rgba(28, 28, 30, 0.88);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="ios">
+
+  <!-- 顶部导航栏：整体一键切换简繁 + 一键切换双 UI -->
+  <header class="navbar">
+    <span class="nav-title" data-i18n="appTitle">APP 图标重命名</span>
+    <div class="nav-actions">
+      <button class="btn btn-xs btn-tint" id="toggleLangBtn">繁體中文</button>
+      <button class="btn btn-xs btn-tint" id="toggleThemeBtn">切换粉白UI</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 1. 上传图标 -->
+    <div>
+      <div class="sec-head">
+        <div class="left">
+          <span data-i18n="uploadTitle">选择图标图片</span>
+          <span class="pill-badge" id="localCountBadge">0 张</span>
+        </div>
+        <button class="btn btn-xs btn-danger" id="clearLocalBtn" style="display:none;" data-i18n="clearAllImgs">清空全部图片</button>
+      </div>
+      <div class="glass-panel">
+        <div class="upload-zone" id="uploadZone">
+          <div style="font-size:28px;">🖼️</div>
+          <div class="main-txt" data-i18n="uploadMain">点击选择图片，或直接拖入</div>
+          <div class="sub-txt" data-i18n="uploadSub">支持一次性批量选择 1 张或几十张 PNG / JPG / WEBP</div>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden />
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. APP 名称词库（规整一排两个 + 独立管理编辑模式） -->
+    <div>
+      <div class="sec-head">
+        <div class="left">
+          <span data-i18n="vocabTitle">APP 名称词库</span>
+          <span class="pill-badge" id="appCountBadge">0 / 0</span>
+        </div>
+        <button class="btn btn-xs btn-tint" id="toggleManageVocabBtn" data-i18n="manageVocabBtn">✎ 管理/编辑词库</button>
+      </div>
+      <div class="glass-panel">
+        <div class="add-row">
+          <input type="text" class="input-field" id="newAppInput" placeholder="输入新 APP 名称（逗号分隔可批量添加）..." />
+          <button class="btn btn-accent" id="addAppBtn" data-i18n="addBtn">添加</button>
+        </div>
+
+        <div class="vocab-toolbar">
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-xs" id="selectAllAppsBtn" data-i18n="selectAllVocab">全选词库</button>
+            <button class="btn btn-xs" id="deselectAllAppsBtn" data-i18n="deselectAll">全不选</button>
+          </div>
+          <button class="btn btn-xs" id="resetAppsBtn" data-i18n="resetDefault">恢复默认37词</button>
+        </div>
+
+        <div class="app-tags" id="appTagsContainer"></div>
+      </div>
+    </div>
+
+    <!-- 3. 命名数量与随机分配 -->
+    <div>
+      <div class="sec-head">
+        <div class="left"><span data-i18n="assignTitle">命名与随机分配</span></div>
+      </div>
+      <div class="glass-panel">
+        <div class="setting-row">
+          <span style="font-size:14px; font-weight:500;" data-i18n="limitLabel">本次随机命名张数</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="number" class="num-input" id="renameLimitInput" min="0" value="0" />
+            <button class="btn btn-xs" id="syncAllCountBtn" data-i18n="syncSelected">全部已选图</button>
+            <button class="btn btn-xs" id="syncCheckedAppCountBtn" data-i18n="syncVocab">已勾词库数</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span style="font-size:14px; font-weight:500;" data-i18n="noRepeatLabel">优先不重复分配名称</span>
+          <label class="ios-switch">
+            <input type="checkbox" id="noRepeatCheck" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row" style="padding-bottom:2px;">
+          <button class="btn btn-accent" id="randomRenameBtn" style="width:100%; padding:11px; font-size:15px;" data-i18n="randomBtn">
+            🎲 一键随机重命名
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 双分区图标工作区（上传图片后显示，严格一排两个大卡片） -->
+    <div id="workspaceSection" style="display:none;">
+      <div class="sec-head">
+        <div class="left">
+          <span data-i18n="previewTitle">图标命名工作区</span>
+          <span class="pill-badge" id="selectedDownloadBadge">已选 0 张</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-xs" id="selectAllImgsBtn" data-i18n="selectAll">全选</button>
+          <button class="btn btn-xs" id="deselectAllImgsBtn" data-i18n="deselectAll">取消全选</button>
+        </div>
+      </div>
+
+      <!-- 独立分区 A：已手动改名区 -->
+      <div class="zone-box manual-zone" id="manualZoneBox" style="display:none;">
+        <div class="zone-header">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="zone-tag" data-i18n="manualZoneTag">已手动固定名称</span>
+            <span style="font-size:12px; color:var(--text-sub);" id="manualCountText">0 张</span>
+          </div>
+          <button class="btn btn-xs" id="releaseAllManualBtn" data-i18n="releaseManual">全部移回待随机区</button>
+        </div>
+        <div class="image-grid" id="manualGrid"></div>
+      </div>
+
+      <!-- 独立分区 B：常规 / 待随机分配区 -->
+      <div class="zone-box" id="autoZoneBox">
+        <div class="zone-header">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="zone-tag" data-i18n="autoZoneTag">待随机 / 自动命名区</span>
+            <span style="font-size:12px; color:var(--text-sub);" id="autoCountText">0 张</span>
+          </div>
+        </div>
+        <div class="image-grid" id="autoGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部悬浮保存栏 -->
+  <div class="dock-wrap" id="bottomBar" style="display:none;">
+    <div class="dock-bar">
+      <div style="font-size:13px; color:var(--text-sub); white-space:nowrap;">
+        <span data-i18n="selectedPrefix">已选</span> <b id="footerSelCount" style="color:var(--text);">0</b> <span data-i18n="unitSheet">张</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-tint" id="shareMultiFilesBtn" data-i18n="saveMultiBtn">多图存文件</button>
+        <button class="btn btn-accent" id="zipToFileBtn" data-i18n="saveZipBtn">打包ZIP存文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 1：快捷点击替换 APP 名称 -->
+  <div class="modal-mask sheet-mode" id="pickModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:0.5px solid var(--hairline);">
+        <span style="font-size:15px; font-weight:700;" data-i18n="pickModalTitle">选择要替换的 APP 名称</span>
+        <button class="btn btn-xs btn-tint" id="closeModalBtn" data-i18n="doneBtn">完成</button>
+      </div>
+      <div class="sheet-list" id="modalAppList"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：每次随机命名时的手动改名保护提示 -->
+  <div class="modal-mask" id="randomConfirmModal">
+    <div class="modal-card">
+      <div style="font-size:16px; font-weight:700; margin-bottom:8px;" data-i18n="confirmTitle">检测到已手动更改的名称</div>
+      <div style="font-size:13px; color:var(--text-sub); line-height:1.5;" id="confirmDescText">
+        当前有 0 张图片已手动固定了 APP 名称，本次随机分配是否保留这些已更改的名称？
+      </div>
+      <div class="dialog-btns">
+        <button class="btn btn-accent" id="keepManualRandomBtn" data-i18n="keepManualBtn">保留已更改的名称（仅随机其余图片）</button>
+        <button class="btn btn-danger" id="overwriteAllRandomBtn" data-i18n="overwriteBtn">不保留，全部重新随机覆盖</button>
+        <button class="btn" id="cancelRandomBtn" data-i18n="cancelBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ================= 1. 完整常用简繁对照字典（整体转换全站文字、词库与导出文件名） =================
+  const S_CHARS =
+    "万与丑专业丛东丝丢两严丧个丬丰临为丽举么义乌乐乔习乡书买乱争于亏云亘亚产亩亲亵亸亿仅从仑仓仪们价众优伙会伛伞伟传伤伥伦伧伪伫体余佣佥侠侣侥侦侧侨侪侬俣俦俨俩俪俭债倾偬偻偾偿傥储傩儿兑兖党兰关兴兹养兽冁内冈册写军农冢冯冲决况冻净凄凉凌减凑凛几凤凫凭凯击凼凿刍划刘则刚创删别刬刭刮到制刷券刹刺刻刽刿剀剁剂剃削剐剑剥剧剩剪副割剽剿劁劂劈刘剑力功加务劣动助努劫励劲劳劾势勃勇勉勋勐勒勘募勤勰勺勾勿匀包匆匈匍匏匕化北匙匠匮区医华协单卖卢卫却卺厂厅历厉压厌厍厕厢厣厦厨厩厮县参叆叇双发变叙叠叶号叹叽吁后向吓吕吗君吝吞吟吠否吧吨吩含听启吴吵吸吹吻吼吾呀呆呈告呐呕员呜呢周味呵呼命和咏咔咕咖咙咚咛咝咪咬咯咱哀品哇哈哉响哎哑哗哟哥哦哨哩哪哭哮哲哺哼唁唆唇唉唐唤唧售唯唱唾啃商啊问启啕啡啥啦啪啬啭啮啰啸啼啾喀喂善喇喉喊喋喏喑喔喘喜喝喧丧乔单喵喷喹喻喽嗅嗓嗔嗜嗡嗣嗤嗥嗨嗯嗲嗳嘈嘉嘌嘎嘘嘛嘞嘟嘤嘧嘬嘭嘱嘲嘴嘶嘹嘻嘿器噩噪噫噬噱噶噻噼嚅嚣嚎嚏嚓嚣严囊囚四回因团园困囱围固国图圃圆圈土圣在圩圪圬圭圮圯地圳场圻圾址均坊坍坎坏坐坑块坚坛坜坝坞坟坠坡坤坦坨坪坭坳坷坻拆垂垃圾型垒垓垛垠垢垣垮垦垩垫垭垲垴垸埂埃埋城埒埔埕塒域埠培基堂堆堕堡堤堪堰堵塌塑塔涂塘塞填塬塵境墅墓墙增墟墨墩壁壅壑壕壤壮声壳壶壸处备复夏夕外多夜够伙大天太夫央失头夷誇夹夺奩奐奄奇奈奉奮奎奏契奔獎套奘奚奠奢奧女奴奶奸她好如婦媽妊妍妒妓妖妙妥妨嫵嫗媯妮妹妻妾姆姊始姐姑姒姓委姍姘姚姜姝姣姥姨姬姹姻姿威娃婁婭嬌變娛嫻婉娶娼婀婆婉婊婚婢婦婪嬰嬋嬸婷婿媒媚媛媪媲媳媽嫁嫂嫉嫌嬡嬪嫖嫘嫚嫡嫣嫦嫩嫫嬙嬉嫻嬌嬗嬖嬛嬪嬤嬸孃孀子孔孕字存孫孚孛孜孝孟季孤學孩孿孬孰孵學孺孽寧它宅宇守安宋完宏宗官宙定宛宜寶實寵審客宣室宮宰害宴宵家宸容寬賓宿寂寄寅密寇富寐寒寓寢寞察寡寥寨寮寰寸對寺尋導壽封射將專尉尊小少爾尖塵尚嘗尤堯尬就尷屍尹尺尼盡尾尿局屁層居屈屜屆屋屎屏屑展屬屠屢履屯山屹嶼歲豈嶇崗峴嶴嵐島岩嶺嶽崠巋峩峽嶢嶠崢峨峪峭峰峻嶗崍崆崇崎崔崖嶄崛崴崽嵛嵴巔峰巍川州巡巢工左巧巨鞏巫差己已巳巴巷幣帥師希帳帑帙簾帚帛帝帶幀席幫幬帷常幛幕幟幹平年並幸麼幻幼幽廣莊慶庇床序庫應底店廟府龐廢度座庭庶康庸廉廊廓廖弊式弑弓引弗弘弟張彌弦弧弩弭彎弱彈強歸當錄彝形彥彩彪彬彭彰影役徹彼往徵徑待很徘律後徐徒得徘徊徙從徠御複循微徵德徽心必憶忌忍懺忐忑志忘忙忝忠忤憂快忱念忻忽懷態慫憮慪悵愴憐思怠急性怨怪怯總懟恢恤恨恩恪恫恬恭息恰懇惡慟懨愷惻惱惲悅懸慳憫驚惠懼慘懲憊愜慚憚慣惰想惹愁愈愉意愕愚愛感愧慈態慌慎懾慕慢慧慨慰慵慷憋憎憔憝憧憩憬憨憶憾懂懈懊懋懶懍懦懵懿戀戈戲成我戒或戰戚戛戟勘截戮戳戴戶房所扁扇扈扉手才紮撲扒打扔托扛扣執擴捫掃揚扭扮扯擾扳扶批扼找承技抄把抑抒抓投抖抗折撫拋摳掄搶護報抨披抬抱抵抹押抽拂拆拇拉拊拌拍拎拐拒拓拔拖拘拙招拜擬攏揀擁攔擰撥擇括拭拮拯拱拳拴拷拼拽拾拿持掛指按挎挑挖摯攣撾撻挾撓擋掙擠揮挨挪挫振挺挽捂捅捆捉捋捌捍捎捏捐捕撈損撿換搗捧據捶捷捺捻掀掂掇授掉掌掏掐排掖掘掠探接控推掩措擲撣摻揉揍描提插揖握揣揩揪揭援攙擱摟攪搏搓搔搜搞搪搬搭搶攜攝擺搖擯攤摔摘摧摩摸摹摺撂擊撐撒撕撞撤撩撬播撮撰撲攆擷擼躥撼擀擁擂擅操擎擒擘擻擢擤擦攀攢攘攥攫支收攸改攻放政故效敵敏救敕教斂敝敞敢散敦敬數敲整敷文齋斐斑鬥料斜斟斤斥斷斯新方施旁旅旋族旗無既日旦舊旨早旬旭旱時旺昂昆昌明昏易昔星映春昧昨昭是暱晝顯晃晉曬曉晚晨普景晰晴晶智暫暑暖暗暮暴曠曦曲更書曹曼曾替最會月有朋服朗望朝期朦木未末本術朱樸朵機朽殺雜權杆杈杉李杏材村杓杖杜杞束條來楊杭杯傑東杳杵杷松板極構枇枉析枕林枚果枝樞棗槍楓枯架枷柄柏某柑柒染柔柘柚櫃柝柞檸查柬柯柱柳柴柿柵標棧櫛櫳棟栌櫟欄樹棲樣校核根格栽桀桂桃框案桌桐桑桓桔椏橈楨檔橋樺檜槳樁桶梁梅梆梗條梢夢梧梨梭梯械梳檢棉棋棍棒棕棘棚棠棣森棱棵棺槨椅植椎椒橢椰椴椹椽椿楂楔楚楞楠楣業極楷楹概榆櫚櫸榔榕榜榨榫榭榴榻槁槃槊構槌槍槐杠檻檳櫧橫檣櫻樵樽橄橇橙櫥檀檄檐檩檔案檢欞次欣歐欲欺款欽歉歌止正此步武歧歪死殲歿殂殃殄殆殤殘殞殮殍彈殭殯毆段殷殿毀毅母每毒比畢毛毫氏民氣氛氫氧氨氮氯水永求匯漢汗汝江池汙湯汪汰汲洶汽汾沁沂沃沈沉沐沙沛溝沒瀝淪滄滬沫沭沮河沸油治沼沽沾沿洩泉泊泌法泛濘泡波泣泥注淚泯泰泳泵瀧瀘瀉潑澤涇潔洋灑洗洛洞津洪洲活窪洽派流淺漿澆濁測澮濟瀏渾濃浙浚濱浣浦浩浪浮浴海浸塗消涉湧涎涕濤澇淶漣涠渦渙滌潤澗漲澀涪涮涯液涵涸涿淀淄淅淆淇淋淌淑淖淘淙淡淤淫淮深淳混淹添淼清淵漬瀆漸漁滲渠渡渣渤溫港渴遊渺湃湄湍湖湘湛湟湧湮湯灣濕潰濺溆溉溏源溜溝溢溪溯溱溶溺滁滂滄滅滇滋滑滓滔滕滗滾滯滿濾濫灤濱灘滴漂漆漏演漕漠漩漪漫漱漲漳漾漶漸漿穎潑潔潘潛潞潢潤潦潭潮潰潴潸潺潼澄澈澎瀾澡澤澧澳激濁濃瀨瀕濞濠濡濫濯瀑瀕瀘瀚瀛瀣瀵瀹灌灝灑灘灣灤灕米類粉粒粗粘粟粵粥糞糧粱粲粹精糊糕糖糟糠糜系緊紫累絮綮繁糾紅纖紇約級紀馳緯純紕紗綱納縱綸紛紙紋紡紐紓線紺絏紱練組紳細織終縐絆紼絀紹繹經紿綁絨結絝繞絎繪給絢絳絡絕絞統綆絹繡綏絛繼綈績緒綾續綺緋綽繩維綿綬繃綢綹綜綻綰綠綴緇緙緗緘緬纜緹緲緝緦綞緞緶緱縋緩締縷編緡緣縉縛縟縝縫縞纏縭縊縑繽縹縵縲纓縮繆繅纈繚繕缯韁繾繰繯繳纘缸缺罌罄罅罐網罕羅罰罷罩罪置署羆罹羈羊美羔羚羞群羹羽翁翅翊翌翔翹翠翩翰翱翻翼耀老考者而耍耐耕耗耘耙耳聳恥耽耿聊職聹聒聯聘聚聰肅肆肇肉肋肌肖肘肚肛肝腸股肢膚肥肩肪肮肯育肴肺腎腫脹脅胃膽背胎胖胚勝胞胡胤胥朧腖胩臚脛胬胭胯胰胱胳膠胸胺能脂脆脈脊髒臍腦膿脖腳脯脫腡臉脾腆臘腋醃腐腑腓腔腕腥腮腰腱腹腺膩靦騰腿膀膂膈膊膏臏膛膜膝膠膨膳膺臀臂臃臆臊臉膾膿臀臣自臭至致臼舅輿舌舍舒舔舞舟航般艦艙舵舶船艇艘良艱色豔藝艾節芋芍芒芙蕪芝芟芡芥蘆芩芪芫芬芭芯花芳芹芻芽芾苑苒苓苔苗苛苜苞苟若苦苫苯英蘋茁茂範茄茅茉莖蘢蔦塋煢茗茚茛茜繭茨茫茬茯茱茲茴茵茶茸茹荀荃草荊薦荒荔莢蕘蓽蕎薈薺蕩榮葷滎犖熒蕁蓀蔭蕒葒藥荷荸荻荼荽蒞莆莉莎莓莖莙莘莛莞莠莢莨莩莪莫萊蓮獲瑩鶯蒓莽菀菁菅菇菊菌菏菜菠菩華菱菲菹菽萁萃萄萆萋萌萍萎黨蘿螢營縈蕭薩萱落葆葉著葛葡董葦葩葫蘆葬葭蔥葵葺蒂蔣蔞蒎蒐蒙蒜蒟蒡蒨藍薊蘺蕷鎣驀蓬蓰蓼蓿蔌蔑蔓蔗蔚蔟蔡蔫蔬薔蔸蘞藺蔻藹蔽蕃蕈蕉蕊蕖蕙蕞蕨蕤蕭蘊蕾薄薅薇薏薛薪藪薯薰薳薩薯藉藍藏藐蘚藕藜藤藥藩藻藿蘅蘑蘖蘆蘇蘊蘋蘑蘭蘩蘸虎虜虐慮虔虛虞蟲虱虹雖蝦蝕蟻螞蚊蚌蚓蠶蚜蠔蚣蚤蚧蚯蛋蚱蛔蛙蛛蛞蛟蛤蛩蛭蠻蟄蛺蟯螄蠐蛸蛹蛻蛾蜀蜂蜃蜇蜈蜉蜊蜍蜒蜓蛻蝸蜘蜚蜜蠟蜢蜥蜴蜩蜮蜱蜷蜻蜿蠅蟬蝌蠍蝓蝗蝙蝠蝣蝤蝥蝮蝰蝴蝶蝶蝸螻蝽蝾螂螃螅螈融螟蟎螫螬螭螯螳螺蟀蟆蟊蟋蟑蟒蟛蟠蟥蟪蟮蟹蟾蠃蠊蠋蠕蠢蠡蠲蠹蠻血行衍銜街衙衡衣補表衫襯衰衷袁袂襖裊袋袍袒袖襪袢被襲裁裂裝襠裕裘裙褲襇裨裳裴裸裹製裾褂複褐褒褚褸褪褫褶襁襄褻褶襟襦襤西要覃覆見觀規覓視覽覺覬覡覿覦覯覲覷角解觸觫觴言譽誓警譬計訂訃認譏訐訌討讓訕訖訓議訊記講諱謳詎訝許訛論訟諷設訪訣證詁訶評詛識詐訴診詆謅詞詘詔譯詒誆誄試詿詩詰詼誠誅詗誕詬詮詭詢詣諍該詳詫諢詡誡誣語誚誤誥誘誨誑說誦請諸諏諾讀諑誹課諉諛誰諗調諂諒諄誶談誼謀諜諧諫諧謔謁謂諤諭諼讒諮諳諺諦謎諞謨讜謖謝謠謗諡謙謐謹謾謫譾謬譚譖譙讕譜譎讞譴譫讖穀豁豆豈豎豐豔豚象豪豫貝貞負貢財責賢敗賬貨質販貪貧貶購貯貫貳賤賁貰貼貴貺貸貿費賀貽賊贄賈賄貲賃賂贓資賅贐賕賑賚賒賦賭賚贖賞賜贔賙賡賠賧賴贅賻賺賽賾贊贈贍贏贛赤赦赫走趙趕起趁超越趨趑趔趟趣足躍跋跌跑跎距跟跨跪路跳踐蹺蹕躚跺躋踡踅踉踴躊踏踔踝踞踟踢踩蹤躓踮躕踱踵踹键踽蹀蹁蹂蹄蹇蹈蹉蹊蹋躡蹣蹙蹦蹩蹬蹭蹯蹰蹲蹴蹶蹼躥躁躅躇躪躔躐躦躞身躬軀躲躺車軋軌軒軔轉軛輪軟轟軲軻轤軸軹軼軤軫轢軺輕軾載輊轎輈輇輅較輒輔輛輦輩輝輥輞輟輜輳輻輯輸轡轅轄輾轆轍轔辭辟辣辨辯辮辰辱邊遼達遷過邁迎運近返還這進遠違連遲迢迥迦迫述迷跡追退送適逃逆選遜逍透逐遞途逗通逛逝逞速造逢邐逭逮逵逸邏逼逾遁遂遇遍遏遐遑遒道遺遣遙遭遮遴遵遷選遺遼遽避邀邁邂邃還邁邑鄧邕邗邙邛鄺邦邪鄔郵邯邱邵邸鄒鄰鬱郄郊郎鄭鄆郗部郭郯郴鄲都郾鄂鄉鄙鄞鄢鄣鄧鄭鄰鄱鄴鄶鄒鄙鄹鄺酈酊酋酌配酒酗醞酣酥酪酬酮酯醯醬酵酶酷酸釀醇醉醋醒醜醞醫醬采釋裏重野量金鑒針釘釗釙釕釷釺釧釤釩釣鍆釹釵鈣鈈鈦鈍鈔鐘鈉鋇鋼鈑鈐鑰欽鈞鎢鉤鈧鈁鈥鈄鈕鈀鈺錢鉦鉗鈷缽鈳鉕鈽鈸鉞鑽鉬鉭鉀鈿鈾鐵鉑鈴鑠鉛鉚鈰鉉鉈鉍鈹鐸銬銠鉺銪鋮鋏鋣鐃鐺銅鋁銱銦鎧鍘銖銑鋌銩鏵銓鎩鉿銚鉻銘錚銫鉸銥鏟銃鐋銨銀銣鑄鐒鋪錸鋱鏈鏗銷鎖鋰锃鋤鍋鋯鋨鏽銼鋝鋒鋅鋶鐦鐧銳銻鋃鋟鋦錒錆鍺錯錨錡錁錕錫錮鑼錘錐錦掀錒錇錟錠鍵鋸錳錙鍥錯鏘鍶鍔鍤鍬鍾鍛鎪鍰鏘鎇鏌鎘鐫鎿鎦鎰鎵鑌鏢镗鏝鏍鏞鏡鏑鏃鏇鐔鐐鏷鑥鐓鑭鐠鑹镪鐙鑊鐳鐲鐮鐿鏡鑣鑲長門閂閃閉問闖閏閒間悶閘鬧閨聞闥閩閭閥閣閡閫鬮閱閬閾閹閶閾閿閽閻閼闡闌闃闊闤闔闐闕闞隊防陽陰陣階阻阿陀陂附際陸隴陳陋降限陝陛陡院除隕險陪陵陶陷隅隆隨隱隔隘隙障際隨險隱隴隸難雀雁雄雅集雇雛雋雌雍雕雖雙雜雞離難雨雪雯靂零雷雹霧需霄霆震黴霍霏霓霖霜霞霪靄露霸霹霾青靚靜非靠靡面革靴靶鞋鞍鞘鞠鞭韋韌韓韙韞韜韭音韻響頁頂頃項順須頊頑顧頓頎頒頌預顱領頗頸頡頰頜潁頦頤頻頹頷穎顆題顎顓顏額顳颟顛顙顥顫顰顴風颮颯颶颸颼飗飄飆飛食饑餳飩餼飪飫飭飯飲餞飾飽飼飳飴餌饒餉餄餎餃餏餅餑餓餒餜餛餡館餷饋餿饞饃餾饈饉饅散饌饢首香馨馬馭馱馴馳驅駁驢駔駛駟駙駒騶駐駝駑駕驛駘驍罵驕驊駱駭駢驪騁驗駸駿騏騎騍騅騌驌騙騭騷騖驁騮騫騸驃騾驄驏驟驥驤骨骰骶骷骸骺骼髀髁髂髏髖髕髑髓高鬢鬱鬼魁魂魄魅魔魏魑魔魚魯魴魷鮑鮒鮐鮭鮚鮪鮞鲚鮫鮮鯗鱘鯁鱺鰱鰹鯉鰣鰷鯀鯊鯇鯽鯖鯪鯫鯡鯤鯧鯝鲵鯰鯛鯨鯔鲼鰈鰓鱷鰍鰒鰉鳊鰠鰲鰭鰨鰥鳐鰳鳔鱈鰻鰵鳙鳜鱔鱗鱒鱧鳥鳩雞鳶鳴鷗鴉鴇鴆鴣鶇鸕鴨鴦鴝鴟鷥鴕鴛鴞鴟鴻鴿鵂鴴鵜鵝鵠鵡鵪鵬鵓鵲鵒鵜鶘鶚鶻鶿鶥鶩鹞鶼鶴鶺鷓鷚鷯鷦鷲鷸鷺鷹鸌鸛鸞鹵鹹鹺鹼鹽鹿麋麒麓麗麥麩面麻麼黃黍黎黑默黔點黛黯鼓鼠鼻齊齋齒齔齟齡龅齠齜齦齬齪齲齷龍龔龕龜";
+
+  const T_CHARS =
+    "萬與醜專業叢東絲丟兩嚴喪個爿豐臨為麗舉麼義烏樂喬習鄉書買亂爭於虧雲亙亞產畝親褻嚲億僅從侖倉儀們價眾優夥會傴傘偉傳傷倀倫傖偽佇體餘傭僉俠侶僥偵側僑儕儂俣儔儼倆儷儉債傾傯僂僨償儻儲儺兒兌兗黨蘭關興茲養獸囅內岡冊寫軍農塚馮衝決況凍淨淒涼淩減湊凜幾鳳鳧憑凱擊氹鑿芻劃劉則剛創刪別剗剄刮到製刷券剎刺刻劊劌剴剁劑剃削剮劍剝劇剩剪副割剽剿劁劂劈劉劍力功加務劣動助努劫勵勁勞劾勢勃勇勉勳勐勒勘募勤勰勺勾勿勻包匆匈匍匏匕化北匙匠匱區醫華協單賣盧衛卻卺廠廳曆厲壓厭厙廁廂厴廈廚廄廝縣參靉靆雙發變敘疊葉號歎嘰籲後向嚇呂嗎君吝吞吟吠否吧噸吩含聽啟吳吵吸吹吻吼吾呀呆呈告吶嘔員嗚呢周味呵呼命和詠哢咕咖嚨咚嚀噝咪咬咯咱哀品哇哈哉響哎啞嘩喲哥哦哨哩哪哭哮哲哺哼唁唆唇唉唐喚唧售唯唱唾啃商啊問啟啕啡啥啦啪嗇囀齧囉嘯啼啾喀餵善喇喉喊喋喏喑喔喘喜喝喧喪喬單喵噴喹喻嘍嗅嗓嗔嗜嗡嗣嗤嗥嗨嗯嗲噯嘈嘉嘌嘎噓嘛嘞嘟嚶嘧嘬嘭囑嘲嘴嘶嘹嘻嘿器噩噪噫噬噱噶噻劈嚅囂嚎嚏嚓囂嚴囊囚四回因團園困囪圍固國圖圃圓圈土聖在圩圪圬圭圮圯地圳場圻圾址均坊坍坎壞坐坑塊堅壇壢壩塢墳墜坡坤坦坨坪坭坳坷坻拆垂垃圾型壘垓垛垠垢垣垮墾堊墊埡塏堖垸埂埃埋城埒埔埕塒域埠培基堂堆墮堡堤堪堰堵塌塑塔塗塘塞填塬塵境墅墓牆增墟墨墩壁壅壑壕壤壯聲殼壺壼處備複夏夕外多夜夠夥大天太夫央失頭夷誇夾奪奩奐奄奇奈奉奮奎奏契奔獎套奘奚奠奢奧女奴奶奸她好如婦媽妊妍妒妓妖妙妥妨嫵嫗媯妮妹妻妾姆姊始姐姑姒姓委姍姘姚姜姝姣姥姨姬姹姻姿威娃婁婭嬌變娛嫻婉娶娼婀婆婉婊婚婢婦婪嬰嬋嬸婷婿媒媚媛媪媲媳媽嫁嫂嫉嫌嬡嬪嫖嫘嫚嫡嫣嫦嫩嫫嬙嬉嫻嬌嬗嬖嬛嬪嬤嬸孃孀子孔孕字存孫孚孛孜孝孟季孤學孩孿孬孰孵學孺孽寧它宅宇守安宋完宏宗官宙定宛宜寶實寵審客宣室宮宰害宴宵家宸容寬賓宿寂寄寅密寇富寐寒寓寢寞察寡寥寨寮寰寸對寺尋導壽封射將專尉尊小少爾尖塵尚嘗尤堯尬就尷屍尹尺尼盡尾尿局屁層居屈屜屆屋屎屏屑展屬屠屢履屯山屹嶼歲豈嶇崗峴嶴嵐島岩嶺嶽崠巋峩峽嶢嶠崢峨峪峭峰峻嶗崍崆崇崎崔崖嶄崛崴崽嵛嵴巔峰巍川州巡巢工左巧巨鞏巫差己已巳巴巷幣帥師希帳帑帙簾帚帛帝帶幀席幫幬帷常幛幕幟幹平年並幸麼幻幼幽廣莊慶庇床序庫應底店廟府龐廢度座庭庶康庸廉廊廓廖弊式弑弓引弗弘弟張彌弦弧弩弭彎弱彈強歸當錄彝形彥彩彪彬彭彰影役徹彼往徵徑待很徘律後徐徒得徘徊徙從徠御複循微徵德徽心必憶忌忍懺忐忑志忘忙忝忠忤憂快忱念忻忽懷態慫憮慪悵愴憐思怠急性怨怪怯總懟恢恤恨恩恪恫恬恭息恰懇惡慟懨愷惻惱惲悅懸慳憫驚惠懼慘懲憊愜慚憚慣惰想惹愁愈愉意愕愚愛感愧慈態慌慎懾慕慢慧慨慰慵慷憋憎憔憝憧憩憬憨憶憾懂懈懊懋懶懍懦懵懿戀戈戲成我戒或戰戚戛戟勘截戮戳戴戶房所扁扇扈扉手才紮撲扒打扔托扛扣執擴捫掃揚扭扮扯擾扳扶批扼找承技抄把抑抒抓投抖抗折撫拋摳掄搶護報抨披抬抱抵抹押抽拂拆拇拉拊拌拍拎拐拒拓拔拖拘拙招拜擬攏揀擁攔擰撥擇括拭拮拯拱拳拴拷拼拽拾拿持掛指按挎挑挖摯攣撾撻挾撓擋掙擠揮挨挪挫振挺挽捂捅捆捉捋捌捍捎捏捐捕撈損撿換搗捧據捶捷捺捻掀掂掇授掉掌掏掐排掖掘掠探接控推掩措擲撣摻揉揍描提插揖握揣揩揪揭援攙擱摟攪搏搓搔搜搞搪搬搭搶攜攝擺搖擯攤摔摘摧摩摸摹摺撂擊撐撒撕撞撤撩撬播撮撰撲攆擷擼躥撼擀擁擂擅操擎擒擘擻擢擤擦攀攢攘攥攫支收攸改攻放政故效敵敏救敕教斂敝敞敢散敦敬數敲整敷文齋斐斑鬥料斜斟斤斥斷斯新方施旁旅旋族旗無既日旦舊旨早旬旭旱時旺昂昆昌明昏易昔星映春昧昨昭是暱晝顯晃晉曬曉晚晨普景晰晴晶智暫暑暖暗暮暴曠曦曲更書曹曼曾替最會月有朋服朗望朝期朦木未末本術朱樸朵機朽殺雜權杆杈杉李杏材村杓杖杜杞束條來楊杭杯傑東杳杵杷松板極構枇枉析枕林枚果枝樞棗槍楓枯架枷柄柏某柑柒染柔柘柚櫃柝柞檸查柬柯柱柳柴柿柵標棧櫛櫳棟栌櫟欄樹棲樣校核根格栽桀桂桃框案桌桐桑桓桔椏橈楨檔橋樺檜槳樁桶梁梅梆梗條梢夢梧梨梭梯械梳檢棉棋棍棒棕棘棚棠棣森棱棵棺槨椅植椎椒橢椰椴椹椽椿楂楔楚楞楠楣業極楷楹概榆櫚櫸榔榕榜榨榫榭榴榻槁槃槊構槌槍槐杠檻檳櫧橫檣櫻樵樽橄橇橙櫥檀檄檐檩檔案檢欞次欣歐欲欺款欽歉歌止正此步武歧歪死殲歿殂殃殄殆殤殘殞殮殍彈殭殯毆段殷殿毀毅母每毒比畢毛毫氏民氣氛氫氧氨氮氯水永求匯漢汗汝江池汙湯汪汰汲洶汽汾沁沂沃沈沉沐沙沛溝沒瀝淪滄滬沫沭沮河沸油治沼沽沾沿洩泉泊泌法泛濘泡波泣泥注淚泯泰泳泵瀧瀘瀉潑澤涇潔洋灑洗洛洞津洪洲活窪洽派流淺漿澆濁測澮濟瀏渾濃浙浚濱浣浦浩浪浮浴海浸塗消涉湧涎涕濤澇淶漣涠渦渙滌潤澗漲澀涪涮涯液涵涸涿淀淄淅淆淇淋淌淑淖淘淙淡淤淫淮深淳混淹添淼清淵漬瀆漸漁滲渠渡渣渤溫港渴遊渺湃湄湍湖湘湛湟湧湮湯灣濕潰濺溆溉溏源溜溝溢溪溯溱溶溺滁滂滄滅滇滋滑滓滔滕滗滾滯滿濾濫灤濱灘滴漂漆漏演漕漠漩漪漫漱漲漳漾漶漸漿穎潑潔潘潛潞潢潤潦潭潮潰潴潸潺潼澄澈澎瀾澡澤澧澳激濁濃瀨瀕濞濠濡濫濯瀑瀕瀘瀚瀛瀣瀵瀹灌灝灑灘灣灤灕米類粉粒粗粘粟粵粥糞糧粱粲粹精糊糕糖糟糠糜系緊紫累絮綮繁糾紅纖紇約級紀馳緯純紕紗綱納縱綸紛紙紋紡紐紓線紺絏紱練組紳細織終縐絆紼絀紹繹經紿綁絨結絝繞絎繪給絢絳絡絕絞統綆絹繡綏絛繼綈績緒綾續綺緋綽繩維綿綬繃綢綹綜綻綰綠綴緇緙緗緘緬纜緹緲緝緦綞緞緶緱縋緩締縷編緡緣縉縛縟縝縫縞纏縭縊縑繽縹縵縲纓縮繆繅纈繚繕缯韁繾繰繯繳纘缸缺罌罄罅罐網罕羅罰罷罩罪置署羆罹羈羊美羔羚羞群羹羽翁翅翊翌翔翹翠翩翰翱翻翼耀老考者而耍耐耕耗耘耙耳聳恥耽耿聊職聹聒聯聘聚聰肅肆肇肉肋肌肖肘肚肛肝腸股肢膚肥肩肪肮肯育肴肺腎腫脹脅胃膽背胎胖胚勝胞胡胤胥朧腖胩臚脛胬胭胯胰胱胳膠胸胺能脂脆脈脊髒臍腦膿脖腳脯脫腡臉脾腆臘腋醃腐腑腓腔腕腥腮腰腱腹腺膩靦騰腿膀膂膈膊膏臏膛膜膝膠膨膳膺臀臂臃臆臊臉膾膿臀臣自臭至致臼舅輿舌舍舒舔舞舟航般艦艙舵舶船艇艘良艱色豔藝艾節芋芍芒芙蕪芝芟芡芥蘆芩芪芫芬芭芯花芳芹芻芽芾苑苒苓苔苗苛苜苞苟若苦苫苯英蘋茁茂範茄茅茉莖蘢蔦塋煢茗茚茛茜繭茨茫茬茯茱茲茴茵茶茸茹荀荃草荊薦荒荔莢蕘蓽蕎薈薺蕩榮葷滎犖熒蕁蓀蔭蕒葒藥荷荸荻荼荽蒞莆莉莎莓莖莙莘莛莞莠莢莨莩莪莫萊蓮獲瑩鶯蒓莽菀菁菅菇菊菌菏菜菠菩華菱菲菹菽萁萃萄萆萋萌萍萎黨蘿螢營縈蕭薩萱落葆葉著葛葡董葦葩葫蘆葬葭蔥葵葺蒂蔣蔞蒎蒐蒙蒜蒟蒡蒨藍薊蘺蕷鎣驀蓬蓰蓼蓿蔌蔑蔓蔗蔚蔟蔡蔫蔬薔蔸蘞藺蔻藹蔽蕃蕈蕉蕊蕖蕙蕞蕨蕤蕭蘊蕾薄薅薇薏薛薪藪薯薰薳薩薯藉藍藏藐蘚藕藜藤藥藩藻藿蘅蘑蘖蘆蘇蘊蘋蘑蘭蘩蘸虎虜虐慮虔虛虞蟲虱虹雖蝦蝕蟻螞蚊蚌蚓蠶蚜蠔蚣蚤蚧蚯蛋蚱蛔蛙蛛蛞蛟蛤蛩蛭蠻蟄蛺蟯螄蠐蛸蛹蛻蛾蜀蜂蜃蜇蜈蜉蜊蜍蜒蜓蛻蝸蜘蜚蜜蠟蜢蜥蜴蜩蜮蜱蜷蜻蜿蠅蟬蝌蠍蝓蝗蝙蝠蝣蝤蝥蝮蝰蝴蝶蝶蝸螻蝽蝾螂螃螅螈融螟蟎螫螬螭螯螳螺蟀蟆蟊蟋蟑蟒蟛蟠蟥蟪蟮蟹蟾蠃蠊蠋蠕蠢蠡蠲蠹蠻血行衍銜街衙衡衣補表衫襯衰衷袁袂襖裊袋袍袒袖襪袢被襲裁裂裝襠裕裘裙褲襇裨裳裴裸裹製裾褂複褐褒褚褸褪褫褶襁襄褻褶襟襦襤西要覃覆見觀規覓視覽覺覬覡覿覦覯覲覷角解觸觫觴言譽誓警譬計訂訃認譏訐訌討讓訕訖訓議訊記講諱謳詎訝許訛論訟諷設訪訣證詁訶評詛識詐訴診詆謅詞詘詔譯詒誆誄試詿詩詰詼誠誅詗誕詬詮詭詢詣諍該詳詫諢詡誡誣語誚誤誥誘誨誑說誦請諸諏諾讀諑誹課諉諛誰諗調諂諒諄誶談誼謀諜諧諫諧謔謁謂諤諭諼讒諮諳諺諦謎諞謨讜謖謝謠謗諡謙謐謹謾謫譾謬譚譖譙讕譜譎讞譴譫讖穀豁豆豈豎豐豔豚象豪豫貝貞負貢財責賢敗賬貨質販貪貧貶購貯貫貳賤賁貰貼貴貺貸貿費賀貽賊贄賈賄貲賃賂贓資賅贐賕賑賚賒賦賭賚贖賞賜贔賙賡賠賧賴贅賻賺賽賾贊贈贍贏贛赤赦赫走趙趕起趁超越趨趑趔趟趣足躍跋跌跑跎距跟跨跪路跳踐蹺蹕躚跺躋踡踅踉踴躊踏踔踝踞踟踢踩蹤躓踮躕踱踵踹键踽蹀蹁蹂蹄蹇蹈蹉蹊蹋躡蹣蹙蹦蹩蹬蹭蹯蹰蹲蹴蹶蹼躥躁躅躇躪躔躐躦躞身躬軀躲躺車軋軌軒軔轉軛輪軟轟軲軻轤軸軹軼軤軫轢軺輕軾載輊轎輈輇輅較輒輔輛輦輩輝輥輞輟輜輳輻輯輸轡轅轄輾轆轍轔辭辟辣辨辯辮辰辱邊遼達遷過邁迎運近返還這進遠違連遲迢迥迦迫述迷跡追退送適逃逆選遜逍透逐遞途逗通逛逝逞速造逢邐逭逮逵逸邏逼逾遁遂遇遍遏遐遑遒道遺遣遙遭遮遴遵遷選遺遼遽避邀邁邂邃還邁邑鄧邕邗邙邛鄺邦邪鄔郵邯邱邵邸鄒鄰鬱郄郊郎鄭鄆郗部郭郯郴鄲都郾鄂鄉鄙鄞鄢鄣鄧鄭鄰鄱鄴鄶鄒鄙鄹鄺酈酊酋酌配酒酗醞酣酥酪酬酮酯醯醬酵酶酷酸釀醇醉醋醒醜醞醫醬采釋裏重野量金鑒針釘釗釙釕釷釺釧釤釩釣鍆釹釵鈣鈈鈦鈍鈔鐘鈉鋇鋼鈑鈐鑰欽鈞鎢鉤鈧鈁鈥鈄鈕鈀鈺錢鉦鉗鈷缽鈳鉕鈽鈸鉞鑽鉬鉭鉀鈿鈾鐵鉑鈴鑠鉛鉚鈰鉉鉈鉍鈹鐸銬銠鉺銪鋮鋏鋣鐃鐺銅鋁銱銦鎧鍘銖銑鋌銩鏵銓鎩鉿銚鉻銘錚銫鉸銥鏟銃鐋銨銀銣鑄鐒鋪錸鋱鏈鏗銷鎖鋰锃鋤鍋鋯鋨鏽銼鋝鋒鋅鋶鐦鐧銳銻鋃鋟鋦錒錆鍺錯錨錡錁錕錫錮鑼錘錐錦掀錒錇錟錠鍵鋸錳錙鍥錯鏘鍶鍔鍤鍬鍾鍛鎪鍰鏘鎇鏌鎘鐫鎿鎦鎰鎵鑌鏢镗鏝鏍鏞鏡鏑鏃鏇鐔鐐鏷鑥鐓鑭鐠鑹镪鐙鑊鐳鐲鐮鐿鏡鑣鑲長門閂閃閉問闖閏閒間悶閘鬧閨聞闥閩閭閥閣閡閫鬮閱閬閾閹閶閾閿閽閻閼闡闌闃闊闤闔闐闕闞隊防陽陰陣階阻阿陀陂附際陸隴陳陋降限陝陛陡院除隕險陪陵陶陷隅隆隨隱隔隘隙障際隨險隱隴隸難雀雁雄雅集雇雛雋雌雍雕雖雙雜雞離難雨雪雯靂零雷雹霧需霄霆震黴霍霏霓霖霜霞霪靄露霸霹霾青靚靜非靠靡面革靴靶鞋鞍鞘鞠鞭韋韌韓韙韞韜韭音韻響頁頂頃項順須頊頑顧頓頎頒頌預顱領頗頸頡頰頜潁頦頤頻頹頷穎顆題顎顓顏額顳颟顛顙顥顫顰顴風颮颯颶颸颼飗飄飆飛食饑餳飩餼飪飫飭飯飲餞飾飽飼飳飴餌饒餉餄餎餃餏餅餑餓餒餜餛餡館餷饋餿饞饃餾饈饉饅散饌饢首香馨馬馭馱馴馳驅駁驢駔駛駟駙駒騶駐駝駑駕驛駘驍罵驕驊駱駭駢驪騁驗駸駿騏騎騍騅騌驌騙騭騷騖驁騮騫騸驃騾驄驏驟驥驤骨骰骶骷骸骺骼髀髁髂髏髖髕髑髓高鬢鬱鬼魁魂魄魅魔魏魑魔魚魯魴魷鮑鮒鮐鮭鮚鮪鮞鲚鮫鮮鯗鱘鯁鱺鰱鰹鯉鰣鰷鯀鯊鯇鯽鯖鯪鯫鯡鯤鯧鯝鲵鯰鯛鯨鯔鲼鰈鰓鱷鰍鰒鰉鳊鰠鰲鰭鰨鰥鳐鰳鳔鱈鰻鰵鳙鳜鱔鱗鱒鱧鳥鳩雞鳶鳴鷗鴉鴇鴆鴣鶇鸕鴨鴦鴝鴟鷥鴕鴛鴞鴟鴻鴿鵂鴴鵜鵝鵠鵡鵪鵬鵓鵲鵒鵜鶘鶚鶻鶿鶥鶩鹞鶼鶴鶺鷓鷚鷯鷦鷲鷸鷺鷹鸌鸛鸞鹵鹹鹺鹼鹽鹿麋麒麓麗麥麩面麻麼黃黍黎黑默黔點黛黯鼓鼠鼻齊齋齒齔齟齡龅齠齜齦齬齪齲齷龍龔龕龜";
+
+  const S2T_OBJ = {};
+  for (let i = 0; i < Math.min(S_CHARS.length, T_CHARS.length); i++) {
+    if (S_CHARS[i] !== T_CHARS[i]) {
+      S2T_OBJ[S_CHARS[i]] = T_CHARS[i];
+    }
+  }
+  Object.assign(S2T_OBJ, { "叽": "嘰", "馆": "館", "册": "冊", "游": "遊", "戏": "戲" });
+
+  function toTraditional(str) {
+    if (!str) return str;
+    return Array.from(str).map(ch => S2T_OBJ[ch] || ch).join("");
+  }
+
+  let currentLang = localStorage.getItem("rmzhi_renamer_lang") || "zh-CN";
+  let currentTheme = localStorage.getItem("rmzhi_renamer_theme") || "ios";
+  let isVocabManageMode = false;
+
+  function t(zhCN, zhTW) {
+    return currentLang === "zh-TW" ? (zhTW || toTraditional(zhCN)) : zhCN;
+  }
+
+  function formatDisplayName(rawName) {
+    return currentLang === "zh-TW" ? toTraditional(rawName) : rawName;
+  }
+
+  // ================= 2. 默认 37 个 APP 词库 =================
+  const DEFAULT_APPS = [
+    "名册", "糯叽馆", "预设", "世界书", "记忆宫殿", "设置", "日历", "论坛",
+    "App Store", "炼金术", "外出", "羁绊空间", "桌宠管家", "游戏大厅", "外卖",
+    "商店", "MCP服务", "钱包", "健康", "监视器", "异世界", "吃了吗",
+    "心动观察", "档案室", "自习室", "人生升级", "一起听电台", "叽哩叽哩",
+    "番茄钟", "白狗拆解机", "一起看", "拾光", "守望", "绝对演绎", "消息",
+    "此时此刻", "外观"
+  ];
+
+  const STORAGE_KEY_APPS = "rmzhi_app_renamer_vocab_clean_v1";
+  let appList = [];
+  let imageItems = [];
+  let currentEditingImgId = null;
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  // ================= 3. 双 UI 主题切换 & 整体简繁切换（联动苹简/苹繁） =================
+  function applyTheme(theme) {
+    currentTheme = theme;
+    document.body.setAttribute("data-theme", theme);
+    localStorage.setItem("rmzhi_renamer_theme", theme);
+    const btn = document.getElementById("toggleThemeBtn");
+    btn.textContent = theme === "ios" ? t("切换粉白UI", "切換粉白UI") : t("切换iOS毛玻璃", "切換iOS毛玻璃");
+  }
+
+  function applyLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem("rmzhi_renamer_lang", lang);
+    document.documentElement.lang = lang; // 触发 CSS 切换 PingFang SC / PingFang TC
+    document.getElementById("toggleLangBtn").textContent = lang === "zh-CN" ? "繁體中文" : "简体中文";
+    applyTheme(currentTheme);
+
+    const dict = {
+      appTitle: ["APP 图标重命名", "APP 圖標重命名"],
+      uploadTitle: ["选择图标图片", "選擇圖標圖片"],
+      clearAllImgs: ["清空全部图片", "清空全部圖片"],
+      uploadMain: ["点击选择图片，或直接拖入", "點擊選擇圖片，或直接拖入"],
+      uploadSub: ["支持一次性批量选择 1 张或几十张 PNG / JPG / WEBP", "支持一次性批量選擇 1 張或幾十張 PNG / JPG / WEBP"],
+      vocabTitle: ["APP 名称词库", "APP 名稱詞庫"],
+      manageVocabBtn: [isVocabManageMode ? "✓ 完成编辑" : "✎ 管理/编辑词库", isVocabManageMode ? "✓ 完成編輯" : "✎ 管理/編輯詞庫"],
+      selectAllVocab: ["全选词库", "全選詞庫"],
+      selectAll: ["全选", "全選"],
+      deselectAll: ["全不选", "全不選"],
+      resetDefault: ["恢复默认37词", "恢復默認37詞"],
+      addBtn: ["添加", "添加"],
+      assignTitle: ["命名与随机分配", "命名與隨機分配"],
+      limitLabel: ["本次随机命名张数", "本次隨機命名張數"],
+      syncSelected: ["全部已选图", "全部已選圖"],
+      syncVocab: ["已勾词库数", "已勾詞庫數"],
+      noRepeatLabel: ["优先不重复分配名称", "優先不重複分配名稱"],
+      randomBtn: ["🎲 一键随机重命名", "🎲 一鍵隨機重命名"],
+      previewTitle: ["图标命名工作区", "圖標命名工作區"],
+      manualZoneTag: ["已手动固定名称", "已手動固定名稱"],
+      releaseManual: ["全部移回待随机区", "全部移回待隨機區"],
+      autoZoneTag: ["待随机 / 自动命名区", "待隨機 / 自動命名區"],
+      selectedPrefix: ["已选", "已選"],
+      unitSheet: ["张", "張"],
+      saveMultiBtn: ["多图存文件", "多圖存文件"],
+      saveZipBtn: ["打包ZIP存文件", "打包ZIP存文件"],
+      pickModalTitle: ["选择要替换的 APP 名称", "選擇要替換的 APP 名稱"],
+      doneBtn: ["完成", "完成"],
+      confirmTitle: ["检测到已手动更改的名称", "檢測到已手動更改的名稱"],
+      keepManualBtn: ["保留已更改的名称（仅随机其余图片）", "保留已更改的名稱（僅隨機其餘圖片）"],
+      overwriteBtn: ["不保留，全部重新随机覆盖", "不保留，全部重新隨機覆蓋"],
+      cancelBtn: ["取消", "取消"]
+    };
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = t(dict[key][0], dict[key][1]);
+    });
+
+    document.getElementById("newAppInput").placeholder = t(
+      "输入新 APP 名称（逗号分隔可批量添加）...",
+      "輸入新 APP 名稱（逗號分隔可批量添加）..."
+    );
+
+    document.getElementById("localCountBadge").textContent = `${imageItems.length} ${t("张", "張")}`;
+    renderAppTags();
+    renderWorkspace();
+  }
+
+  document.getElementById("toggleThemeBtn").onclick = () => {
+    applyTheme(currentTheme === "ios" ? "pink" : "ios");
+    showToast(currentTheme === "ios" ? t("已切换为 iOS 原生毛玻璃", "已切換為 iOS 原生毛玻璃") : t("已切换为粉白甜美磨砂", "已切換為粉白甜美磨砂"));
+  };
+
+  document.getElementById("toggleLangBtn").onclick = () => {
+    applyLanguage(currentLang === "zh-CN" ? "zh-TW" : "zh-CN");
+    showToast(currentLang === "zh-TW" ? "已切換為苹方繁體（導出文件名同步轉繁體）" : "已切换为苹方简体");
+  };
+
+  // ================= 4. APP 词库管理（固定一排两个 + 防误删管理开关） =================
+  function loadApps() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_APPS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          appList = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    appList = DEFAULT_APPS.map((name, idx) => ({
+      id: "app_" + idx + "_" + Date.now(),
+      name,
+      checked: true
+    }));
+    saveApps();
+  }
+
+  function saveApps() {
+    try {
+      localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(appList));
+    } catch (e) {}
+    updateAppCountBadge();
+  }
+
+  function updateAppCountBadge() {
+    const checkedCount = appList.filter(a => a.checked).length;
+    document.getElementById("appCountBadge").textContent = `${checkedCount} / ${appList.length}`;
+  }
+
+  document.getElementById("toggleManageVocabBtn").onclick = () => {
+    isVocabManageMode = !isVocabManageMode;
+    const container = document.getElementById("appTagsContainer");
+    container.classList.toggle("manage-mode", isVocabManageMode);
+    const btn = document.getElementById("toggleManageVocabBtn");
+    btn.textContent = isVocabManageMode ? t("✓ 完成编辑", "✓ 完成編輯") : t("✎ 管理/编辑词库", "✎ 管理/編輯詞庫");
+    btn.classList.toggle("btn-accent", isVocabManageMode);
+    btn.classList.toggle("btn-tint", !isVocabManageMode);
+  };
+
+  function renderAppTags() {
+    const container = document.getElementById("appTagsContainer");
+    container.classList.toggle("manage-mode", isVocabManageMode);
+    container.innerHTML = "";
+
+    appList.forEach(app => {
+      const tag = document.createElement("div");
+      tag.className = "app-tag" + (app.checked ? " checked" : "");
+
+      const left = document.createElement("div");
+      left.className = "tag-left";
+
+      const dot = document.createElement("span");
+      dot.className = "tag-dot";
+      dot.textContent = app.checked ? "✓" : "";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "tag-name";
+      nameSpan.textContent = formatDisplayName(app.name);
+
+      left.appendChild(dot);
+      left.appendChild(nameSpan);
+
+      tag.onclick = () => {
+        if (isVocabManageMode) return;
+        app.checked = !app.checked;
+        saveApps();
+        renderAppTags();
+      };
+
+      const ops = document.createElement("div");
+      ops.className = "tag-ops";
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "op-pill";
+      editBtn.textContent = t("改名", "改名");
+      editBtn.onclick = (e) => {
+        e.stopPropagation();
+        const updated = prompt(t("修改 APP 名称：", "修改 APP 名稱："), formatDisplayName(app.name));
+        if (updated !== null && updated.trim() !== "") {
+          app.name = updated.trim();
+          saveApps();
+          renderAppTags();
+          showToast(t("已永久保存修改", "已永久保存修改"));
+        }
+      };
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "op-pill del";
+      delBtn.textContent = t("删", "刪");
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (confirm(t(`确定删除「${formatDisplayName(app.name)}」吗？`, `確定刪除「${formatDisplayName(app.name)}」嗎？`))) {
+          appList = appList.filter(item => item.id !== app.id);
+          saveApps();
+          renderAppTags();
+          showToast(t(`已删除「${formatDisplayName(app.name)}」`, `已刪除「${formatDisplayName(app.name)}」`));
+        }
+      };
+
+      ops.appendChild(editBtn);
+      ops.appendChild(delBtn);
+      tag.appendChild(left);
+      tag.appendChild(ops);
+      container.appendChild(tag);
+    });
+    updateAppCountBadge();
+  }
+
+  function handleAddApp() {
+    const input = document.getElementById("newAppInput");
+    const raw = input.value.trim();
+    if (!raw) return;
+    const names = raw.split(/[,，、\n]+/).map(s => s.trim()).filter(Boolean);
+    let added = 0;
+    names.forEach(name => {
+      if (!appList.some(a => a.name === name)) {
+        appList.unshift({
+          id: "app_" + Math.random().toString(36).slice(2, 9),
+          name,
+          checked: true
+        });
+        added++;
+      }
+    });
+    input.value = "";
+    saveApps();
+    renderAppTags();
+    showToast(added > 0 ? t(`已添加 ${added} 个 APP 名称`, `已添加 ${added} 個 APP 名稱`) : t("该名称已存在", "該名稱已存在"));
+  }
+
+  document.getElementById("addAppBtn").onclick = handleAddApp;
+  document.getElementById("newAppInput").onkeydown = (e) => { if (e.key === "Enter") handleAddApp(); };
+  document.getElementById("selectAllAppsBtn").onclick = () => { appList.forEach(a => a.checked = true); saveApps(); renderAppTags(); };
+  document.getElementById("deselectAllAppsBtn").onclick = () => { appList.forEach(a => a.checked = false); saveApps(); renderAppTags(); };
+  document.getElementById("resetAppsBtn").onclick = () => {
+    if (confirm(t("恢复为最初默认的 37 个 APP 名称？", "恢復為最初默認的 37 個 APP 名稱？"))) {
+      localStorage.removeItem(STORAGE_KEY_APPS);
+      loadApps();
+      renderAppTags();
+      showToast(t("已恢复默认词库", "已恢復默認詞庫"));
+    }
+  };
+
+  // ================= 5. 本地图片上传 =================
+  const uploadZone = document.getElementById("uploadZone");
+  const fileInput = document.getElementById("fileInput");
+  uploadZone.onclick = () => fileInput.click();
+  fileInput.onchange = (e) => { handleLocalFiles(e.target.files); fileInput.value = ""; };
+  uploadZone.ondragover = (e) => { e.preventDefault(); };
+  uploadZone.ondrop = (e) => { e.preventDefault(); handleLocalFiles(e.dataTransfer.files); };
+
+  function handleLocalFiles(files) {
+    const valid = Array.from(files).filter(f => f.type.startsWith("image/"));
+    if (valid.length === 0) return showToast(t("请选择有效的图片文件", "請選擇有效的圖片文件"));
+
+    valid.forEach(file => {
+      const dotIdx = file.name.lastIndexOf(".");
+      const base = dotIdx > -1 ? file.name.slice(0, dotIdx) : file.name;
+      const ext = dotIdx > -1 ? file.name.slice(dotIdx) : ".png";
+      imageItems.push({
+        id: "img_" + Math.random().toString(36).slice(2, 9),
+        file,
+        url: URL.createObjectURL(file),
+        ext,
+        oldName: file.name,
+        oldBase: base,
+        newName: base,
+        selected: true,
+        active: false,
+        isManual: false
+      });
+    });
+
+    document.getElementById("localCountBadge").textContent = `${imageItems.length} ${t("张", "張")}`;
+    document.getElementById("clearLocalBtn").style.display = "inline-flex";
+    document.getElementById("renameLimitInput").value = imageItems.filter(i => i.selected && !i.isManual).length;
+    renderWorkspace();
+    showToast(t(`已导入 ${valid.length} 张图片`, `已導入 ${valid.length} 張圖片`));
+  }
+
+  document.getElementById("clearLocalBtn").onclick = () => {
+    imageItems.forEach(i => { if (i.url) URL.revokeObjectURL(i.url); });
+    imageItems = [];
+    document.getElementById("localCountBadge").textContent = `0 ${t("张", "張")}`;
+    document.getElementById("clearLocalBtn").style.display = "none";
+    document.getElementById("renameLimitInput").value = 0;
+    renderWorkspace();
+  };
+
+  // ================= 6. 随机命名 + 手动改名保护弹窗 =================
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  document.getElementById("randomRenameBtn").onclick = () => {
+    if (imageItems.length === 0) return showToast(t("请先上传需要重命名的图片", "請先上傳需要重命名的圖片"));
+
+    const checkedApps = appList.filter(a => a.checked).map(a => a.name);
+    if (checkedApps.length === 0) return showToast(t("请至少勾选 1 个 APP 名称", "請至少勾選 1 個 APP 名稱"));
+
+    const manualItems = imageItems.filter(i => i.isManual);
+    if (manualItems.length > 0) {
+      document.getElementById("confirmDescText").textContent = t(
+        `当前有 ${manualItems.length} 张图片已手动固定了 APP 名称，本次随机分配是否保留这些已更改的名称？`,
+        `當前有 ${manualItems.length} 張圖片已手動固定了 APP 名稱，本次隨機分配是否保留這些已更改的名稱？`
+      );
+      document.getElementById("randomConfirmModal").classList.add("show");
+    } else {
+      executeRandomRename(true);
+    }
+  };
+
+  document.getElementById("keepManualRandomBtn").onclick = () => {
+    document.getElementById("randomConfirmModal").classList.remove("show");
+    executeRandomRename(true);
+  };
+
+  document.getElementById("overwriteAllRandomBtn").onclick = () => {
+    document.getElementById("randomConfirmModal").classList.remove("show");
+    imageItems.forEach(i => { i.isManual = false; });
+    executeRandomRename(false);
+  };
+
+  document.getElementById("cancelRandomBtn").onclick = () => {
+    document.getElementById("randomConfirmModal").classList.remove("show");
+  };
+
+  function executeRandomRename(keepManual) {
+    const checkedApps = appList.filter(a => a.checked).map(a => a.name);
+    const candidates = imageItems.filter(i => i.selected && (!keepManual || !i.isManual));
+
+    if (candidates.length === 0) {
+      return showToast(t("没有可参与随机的已勾选图片", "沒有可參與隨機的已勾選圖片"));
+    }
+
+    let limit = parseInt(document.getElementById("renameLimitInput").value, 10);
+    if (isNaN(limit) || limit < 0) limit = 0;
+    if (limit > candidates.length) {
+      limit = candidates.length;
+      document.getElementById("renameLimitInput").value = limit;
+    }
+
+    const manualUsedNames = new Set(
+      keepManual ? imageItems.filter(i => i.isManual).map(i => i.newName) : []
+    );
+    const availableApps = checkedApps.filter(n => !manualUsedNames.has(n));
+    const sourceApps = availableApps.length > 0 ? availableApps : checkedApps;
+
+    const noRepeat = document.getElementById("noRepeatCheck").checked;
+    let pool = shuffle(sourceApps);
+    let poolIdx = 0;
+    let assigned = 0;
+
+    imageItems.forEach(item => {
+      if (keepManual && item.isManual) return;
+
+      if (!item.selected) {
+        item.active = false;
+        item.newName = item.oldBase;
+        return;
+      }
+
+      if (assigned < limit) {
+        item.active = true;
+        if (noRepeat) {
+          if (poolIdx >= pool.length) {
+            pool = shuffle(sourceApps);
+            poolIdx = 0;
+          }
+          item.newName = pool[poolIdx++];
+        } else {
+          item.newName = sourceApps[Math.floor(Math.random() * sourceApps.length)];
+        }
+        assigned++;
+      } else {
+        item.active = false;
+        item.newName = item.oldBase;
+      }
+    });
+
+    renderWorkspace();
+    showToast(t(`已为 ${assigned} 张图片随机分配名称`, `已為 ${assigned} 張圖片隨機分配名稱`));
+  }
+
+  document.getElementById("syncAllCountBtn").onclick = () => {
+    document.getElementById("renameLimitInput").value = imageItems.filter(i => i.selected && !i.isManual).length;
+  };
+
+  document.getElementById("syncCheckedAppCountBtn").onclick = () => {
+    const checkedApps = appList.filter(a => a.checked).length;
+    const avail = imageItems.filter(i => i.selected && !i.isManual).length;
+    document.getElementById("renameLimitInput").value = Math.min(avail, checkedApps);
+  };
+
+  document.getElementById("releaseAllManualBtn").onclick = () => {
+    imageItems.forEach(i => { i.isManual = false; });
+    renderWorkspace();
+    showToast(t("已全部移回待随机分配区", "已全部移回待隨機分配區"));
+  };
+
+  // ================= 7. 双分区工作区渲染（固定一排两个） =================
+  function renderWorkspace() {
+    const workspaceSection = document.getElementById("workspaceSection");
+    const manualZoneBox = document.getElementById("manualZoneBox");
+    const manualGrid = document.getElementById("manualGrid");
+    const autoGrid = document.getElementById("autoGrid");
+    const bottomBar = document.getElementById("bottomBar");
+
+    if (imageItems.length === 0) {
+      workspaceSection.style.display = "none";
+      bottomBar.style.display = "none";
+      return;
+    }
+
+    workspaceSection.style.display = "block";
+    bottomBar.style.display = "flex";
+
+    const manualList = imageItems.filter(i => i.isManual);
+    const autoList = imageItems.filter(i => !i.isManual);
+
+    if (manualList.length > 0) {
+      manualZoneBox.style.display = "block";
+      document.getElementById("manualCountText").textContent = `${manualList.length} ${t("张", "張")}`;
+      manualGrid.innerHTML = "";
+      manualList.forEach((item, idx) => manualGrid.appendChild(createIconCard(item, idx, true)));
+    } else {
+      manualZoneBox.style.display = "none";
+    }
+
+    document.getElementById("autoCountText").textContent = `${autoList.length} ${t("张", "張")}`;
+    autoGrid.innerHTML = "";
+    autoList.forEach((item, idx) => autoGrid.appendChild(createIconCard(item, idx, false)));
+
+    const totalSelected = imageItems.filter(i => i.selected).length;
+    document.getElementById("selectedDownloadBadge").textContent = `${t("已选", "已選")} ${totalSelected} ${t("张", "張")}`;
+    document.getElementById("footerSelCount").textContent = totalSelected;
+  }
+
+  function createIconCard(item, idx, isManualCard) {
+    const card = document.createElement("div");
+    card.className = "img-card" +
+      (isManualCard ? " manual-card" : "") +
+      (item.selected ? " selected" : " inactive");
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+    const label = document.createElement("label");
+    label.className = "circle-check";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = item.selected;
+    cb.onchange = () => {
+      item.selected = cb.checked;
+      if (!item.selected && !item.isManual) {
+        item.active = false;
+        item.newName = item.oldBase;
+      }
+      renderWorkspace();
+    };
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(isManualCard ? t("已固定", "已固定") : `#${idx + 1}`));
+    top.appendChild(label);
+
+    if (isManualCard) {
+      const unlockBtn = document.createElement("button");
+      unlockBtn.className = "op-pill";
+      unlockBtn.textContent = t("取消固定", "取消固定");
+      unlockBtn.onclick = () => {
+        item.isManual = false;
+        renderWorkspace();
+      };
+      top.appendChild(unlockBtn);
+    } else {
+      const delImgBtn = document.createElement("button");
+      delImgBtn.className = "op-pill";
+      delImgBtn.textContent = t("移除", "移除");
+      delImgBtn.onclick = () => {
+        URL.revokeObjectURL(item.url);
+        imageItems = imageItems.filter(i => i.id !== item.id);
+        document.getElementById("localCountBadge").textContent = `${imageItems.length} ${t("张", "張")}`;
+        if (imageItems.length === 0) document.getElementById("clearLocalBtn").style.display = "none";
+        renderWorkspace();
+      };
+      top.appendChild(delImgBtn);
+    }
+
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "thumb-wrap";
+    const img = document.createElement("img");
+    img.src = item.url;
+    thumbWrap.appendChild(img);
+
+    const oldName = document.createElement("div");
+    oldName.className = "old-name";
+    oldName.textContent = item.oldName;
+
+    const nameRow = document.createElement("div");
+    nameRow.className = "name-row";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "name-input";
+    nameInput.value = formatDisplayName(item.newName);
+
+    nameInput.onchange = () => {
+      const val = nameInput.value.trim();
+      if (val) {
+        item.newName = val;
+        item.isManual = true;
+        item.selected = true;
+        item.active = true;
+        renderWorkspace();
+        showToast(t(`已固定名称为「${formatDisplayName(val)}」`, `已固定名稱為「${formatDisplayName(val)}」`));
+      }
+    };
+
+    const pickBtn = document.createElement("button");
+    pickBtn.className = "pick-btn";
+    pickBtn.textContent = t("替换", "替換");
+    pickBtn.onclick = () => openPickModal(item.id);
+
+    nameRow.appendChild(nameInput);
+    nameRow.appendChild(pickBtn);
+
+    const cardBtns = document.createElement("div");
+    cardBtns.className = "card-btns";
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "btn btn-tint";
+    saveBtn.textContent = t("存到文件", "存到文件");
+    saveBtn.onclick = () => exportTargetsToDevice([item], false);
+    cardBtns.appendChild(saveBtn);
+
+    card.appendChild(top);
+    card.appendChild(thumbWrap);
+    card.appendChild(oldName);
+    card.appendChild(nameRow);
+    card.appendChild(cardBtns);
+    return card;
+  }
+
+  function openPickModal(itemId) {
+    currentEditingImgId = itemId;
+    const list = document.getElementById("modalAppList");
+    list.innerHTML = "";
+    appList.forEach(app => {
+      const chip = document.createElement("button");
+      chip.className = "pick-chip";
+      chip.textContent = formatDisplayName(app.name);
+      chip.onclick = () => {
+        const target = imageItems.find(i => i.id === currentEditingImgId);
+        if (target) {
+          target.newName = app.name;
+          target.isManual = true;
+          target.selected = true;
+          target.active = true;
+          renderWorkspace();
+          showToast(t(`已固定为「${formatDisplayName(app.name)}」`, `已固定為「${formatDisplayName(app.name)}」`));
+        }
+        document.getElementById("pickModal").classList.remove("show");
+      };
+      list.appendChild(chip);
+    });
+    document.getElementById("pickModal").classList.add("show");
+  }
+
+  document.getElementById("closeModalBtn").onclick = () => document.getElementById("pickModal").classList.remove("show");
+  document.getElementById("pickModal").onclick = (e) => {
+    if (e.target.id === "pickModal") e.target.classList.remove("show");
+  };
+
+  document.getElementById("selectAllImgsBtn").onclick = () => {
+    imageItems.forEach(i => { i.selected = true; });
+    renderWorkspace();
+  };
+
+  document.getElementById("deselectAllImgsBtn").onclick = () => {
+    imageItems.forEach(i => {
+      i.selected = false;
+      if (!i.isManual) {
+        i.active = false;
+        i.newName = i.oldBase;
+      }
+    });
+    renderWorkspace();
+  };
+
+  // ================= 8. 导出保存到手机「文件」（整体繁体模式时文件名同步输出繁体） =================
+  function sanitizeFilename(name) {
+    return (name || "未命名").replace(/[\\/:*?"<>|]/g, "_").trim();
+  }
+
+  function buildAllRenamedFiles(targets) {
+    const usedNames = {};
+    return targets.map(item => {
+      let base = sanitizeFilename(formatDisplayName(item.newName));
+      if (usedNames[base]) {
+        usedNames[base]++;
+        base = `${base}_${usedNames[base]}`;
+      } else {
+        usedNames[base] = 1;
+      }
+      const finalName = base + (item.ext || ".png");
+      return new File([item.file], finalName, {
+        type: item.file.type || "image/png",
+        lastModified: Date.now()
+      });
+    });
+  }
+
+  async function exportTargetsToDevice(targets, asZip) {
+    if (targets.length === 0) return showToast(t("请先勾选要保存的图片", "請先勾選要保存的圖片"));
+
+    try {
+      const renamedFiles = buildAllRenamedFiles(targets);
+      let outputFiles = renamedFiles;
+      let shareTitle = renamedFiles[0].name;
+
+      if (asZip) {
+        const zipName = t(`APP图标重命名_${renamedFiles.length}张.zip`, `APP圖標重命名_${renamedFiles.length}張.zip`);
+        const zipFile = await buildLocalZipFile(renamedFiles, zipName);
+        outputFiles = [zipFile];
+        shareTitle = zipName;
+      }
+
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: outputFiles })) {
+        try {
+          await navigator.share({ files: outputFiles, title: shareTitle });
+          showToast(t("请在系统菜单中点「存储到“文件”」", "請在系統菜單中點「存儲到“文件”」"));
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      for (let i = 0; i < outputFiles.length; i++) {
+        const f = outputFiles[i];
+        const url = URL.createObjectURL(f);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = f.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        if (outputFiles.length > 1) await new Promise(r => setTimeout(r, 220));
+      }
+      showToast(t(`已触发下载 ${outputFiles.length} 个文件`, `已觸發下載 ${outputFiles.length} 個文件`));
+    } catch (e) {
+      showToast(t("导出出现异常，请重试", "導出出現異常，請重試"));
+    }
+  }
+
+  document.getElementById("shareMultiFilesBtn").onclick = () => {
+    exportTargetsToDevice(imageItems.filter(i => i.selected), false);
+  };
+
+  document.getElementById("zipToFileBtn").onclick = () => {
+    exportTargetsToDevice(imageItems.filter(i => i.selected), true);
+  };
+
+  function buildLocalZipFile(files, zipName) {
+    const encoder = new TextEncoder();
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c;
+    }
+    function crc32(buf) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    return Promise.all(files.map(async f => {
+      const ab = await f.arrayBuffer();
+      return { nameBytes: encoder.encode(f.name), data: new Uint8Array(ab) };
+    })).then(entries => {
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(entry => {
+        const crc = crc32(entry.data);
+        const size = entry.data.length;
+        const nameLen = entry.nameBytes.length;
+
+        const lh = new Uint8Array(30 + nameLen);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameLen, true);
+        lh.set(entry.nameBytes, 30);
+        localParts.push(lh, entry.data);
+
+        const ch = new Uint8Array(46 + nameLen);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameLen, true);
+        cv.setUint32(42, offset, true);
+        ch.set(entry.nameBytes, 46);
+        centralParts.push(ch);
+        offset += lh.length + size;
+      });
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      const zipBlob = new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+      return new File([zipBlob], zipName, { type: "application/zip" });
+    });
+  }
+
+  // 启动初始化
+  loadApps();
+  applyLanguage(currentLang);
+</script>
+</body>
+</html>
